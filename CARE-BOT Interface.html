@@ -1,0 +1,296 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CARE-BOT Interface</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&display=swap">
+<style>
+/* Layout: robot with live touchscreen on the left; flow tracker and the staff devices it talks to on the right. */
+:root{
+  --bg:#07131f; --panel:#0d2133; --line:#1a3955; --fg:#e6f1fb; --muted:#8aa5bd; --accent:#2f8cff;
+  --ok:#2bb673; --warn:#f0a030; --bad:#e5484d;
+  --s-bg:#e8f3ff; --s-card:#ffffff; --s-ink:#0b2a4a; --s-mute:#5b7893; --s-accent:#1763c7; --s-line:#c9dcf0;
+  --display:'Sora','Noto Sans Devanagari','Noto Sans Telugu',system-ui,sans-serif;
+  --body:'Manrope','Noto Sans Devanagari','Noto Sans Telugu',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:24px}
+h1.brand{font:700 28px/1.1 var(--display);margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.tag{font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+h2.sec{font:600 12px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+
+/* robot */
+.robot{width:100%;max-width:350px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+.head{width:150px;height:92px;background:linear-gradient(#fff,#d9e5f2);border-radius:24px;padding:10px;box-shadow:0 8px 24px #0006}
+.face{background:#08141f;border-radius:15px;height:100%;display:grid;place-items:center}
+.face svg{width:84px}
+.neck{width:26px;height:12px;background:#b7c6d8}
+.torso{width:100%;background:linear-gradient(#fff,#d3e0ee);border-radius:30px 30px 20px 20px;padding:14px;position:relative;box-shadow:0 12px 30px #0007}
+.torso::before,.torso::after{content:"";position:absolute;top:60px;bottom:60px;width:12px;background:#1f66c9;border-radius:6px}
+.torso::before{left:-6px}.torso::after{right:-6px}
+.bezel{background:#08141f;padding:9px;border-radius:18px}
+.screen{height:500px;background:var(--s-bg);color:var(--s-ink);border-radius:11px;overflow-y:auto;display:flex;flex-direction:column;font-size:14px}
+.screen.dark{background:#0b1220;color:#fff}
+.base{width:220px;height:34px;background:linear-gradient(#d9e5f2,#a9b9cc);border-radius:0 0 40px 40px;position:relative}
+.base::before,.base::after{content:"";position:absolute;bottom:-9px;width:30px;height:18px;background:#16222e;border-radius:9px}
+.base::before{left:32px}.base::after{right:32px}
+
+/* screen contents */
+.sh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font:600 12px var(--display);color:var(--s-accent)}
+.pill{background:#fff;border:1px solid var(--s-line);border-radius:99px;padding:2px 9px;color:var(--s-mute);font-weight:600}
+.sb{flex:1;padding:6px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.sb.center{align-items:center;justify-content:center;text-align:center}
+.sb h1,.sb h2{font:700 22px/1.2 var(--display);margin:0}
+.sb h2{font-size:18px}
+.sb p{margin:0;color:var(--s-mute);font-size:13px}
+.btn{background:var(--s-accent);color:#fff;border:0;border-radius:9px;padding:12px 18px;font-weight:700}
+.btn.ghost{background:#fff;color:var(--s-accent);border:1px solid var(--s-line)}
+.btn.block{width:100%}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--s-card);color:var(--s-ink);border:1px solid var(--s-line);border-radius:9px;padding:10px 12px;font-weight:600}
+.opt::after{content:"›";color:var(--s-mute);font-size:18px}
+.opt.hl{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.hl::after{color:#fff}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--s-card);border:1px solid var(--s-line);border-radius:12px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--s-ink);font-weight:700;font-size:13px}
+.tile i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.tile svg{width:24px;fill:#fff}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--s-mute)}
+label.f input{font:500 14px var(--body);padding:9px 10px;border:1.5px solid var(--s-line);border-radius:8px;color:var(--s-ink);background:#fff}
+label.f input:focus{border-color:var(--s-accent);outline:none}
+.big{font-size:54px;line-height:1}
+.ok{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat{background:#fff;border:1px solid var(--s-line);border-radius:9px;text-align:center;padding:8px 2px}
+.stat b{display:block;font:700 22px var(--display)}
+.stat span{font-size:10px;color:var(--s-mute);font-weight:700}
+.bar{height:6px;background:var(--s-line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--s-line);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600}
+.row small{display:block;color:var(--s-mute);font-weight:500}
+.chip{font-size:10px;font-weight:700;border-radius:99px;padding:2px 8px;color:#fff;background:var(--s-mute)}
+.chip.g{background:var(--ok)}.chip.b{background:var(--s-accent)}.chip.w{background:var(--warn)}.chip.r{background:var(--bad)}
+.spin{width:28px;height:28px;border:3px solid var(--s-line);border-top-color:var(--s-accent);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{font-size:11px;color:var(--s-accent);background:#fff;border:1px dashed var(--s-accent);border-radius:8px;padding:6px 8px}
+.cabin{align-items:center;justify-content:center;text-align:center}
+.cabin h2{color:#fff}.cabin p{color:#9fb3c8}
+.call{width:150px;height:150px;border-radius:50%;border:0;background:#8d1c1c;color:#fff;font:700 20px/1.2 var(--display);box-shadow:0 0 0 10px #8d1c1c55,0 0 0 22px #8d1c1c28;margin:12px 0}
+.call.sent{background:#1d7a4d;box-shadow:0 0 0 10px #1d7a4d55,0 0 0 22px #1d7a4d28}
+
+/* right column */
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.steps li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px 5px 6px;font-size:13px;color:var(--muted);font-weight:600}
+.steps b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--fg);font:700 11px var(--display)}
+.steps li.on{border-color:var(--accent);color:var(--fg)}
+.steps li.on b{background:var(--accent)}
+.steps li.done b{background:var(--ok)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:22px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--muted);border:0;padding:8px 14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.link{background:none;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 14px;font-weight:600}
+.devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.dev{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.dev header{padding:10px 14px;background:#0a1a2a;border-bottom:1px solid var(--line);font:600 13px var(--display);display:flex;justify-content:space-between;gap:8px}
+.dev header span{color:var(--muted);font:500 12px var(--body)}
+.dev .body{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:190px;font-size:13px}
+.dev .empty{color:var(--muted)}
+.card{background:#0a1a2a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.card.alert{border-color:var(--warn)}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.card dt{color:var(--muted)}.card dd{margin:0}
+.acts{display:flex;gap:8px;margin-top:6px}
+.acts button{flex:1;border-radius:8px;padding:7px;font-weight:700;border:0;color:#fff}
+.acts .y{background:var(--ok)}.acts .n{background:#34495e}
+.st{font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;align-self:flex-start;background:#34495e}
+.st.g{background:var(--ok)}.st.r{background:var(--bad)}.st.b{background:var(--accent)}
+.net{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:26px}
+.net div{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--muted);text-align:center}
+.net b{display:block;color:var(--fg);font:600 13px var(--display)}
+@media(max-width:560px){.net{grid-template-columns:1fr 1fr}}
+.note{margin-top:18px;color:var(--muted);font-size:12px}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="tag">Team Debugging Life · SIH26218</p>
+      <h1 class="brand">CARE-BOT interface</h1>
+      <p class="sub">Tap the robot's screen to walk through the same flow as the demo video. Requests you make appear live on the reception desk, doctor desk and nurse phone.</p>
+    </div>
+  </header>
+
+  <div class="main">
+    <section aria-label="Robot">
+      <div class="robot">
+        <div class="head"><div class="face"><svg viewBox="0 0 100 60" fill="none" stroke="#4fd8ff" stroke-width="5" stroke-linecap="round"><path d="M22 28q9-12 18 0"/><path d="M60 28q9-12 18 0"/><path d="M41 42q9 8 18 0"/></svg></div></div>
+        <div class="neck"></div>
+        <div class="torso"><div class="bezel"><div class="screen" id="screen" aria-live="polite"></div></div></div>
+        <div class="base"></div>
+      </div>
+    </section>
+
+    <section aria-label="Flow and connected devices">
+      <h2 class="sec">Robot flow</h2>
+      <ol class="steps" id="steps"></ol>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="Where the robot is">
+          <button id="loc-lobby" aria-pressed="true" data-act="loc" data-v="lobby">Robot in lobby</button>
+          <button id="loc-cabin" aria-pressed="false" data-act="loc" data-v="cabin">Robot at doctor's cabin</button>
+        </div>
+        <button class="link" data-act="reset">Start over</button>
+      </div>
+      <h2 class="sec">Connected devices</h2>
+      <div class="devs">
+        <article class="dev"><header>Reception system <span>Receptionist desk</span></header><div class="body" id="d-rec"></div></article>
+        <article class="dev"><header>Dr. Sharma, patient list <span>General physician desk</span></header><div class="body" id="d-doc"></div></article>
+        <article class="dev"><header>CARE-BOT · Nurse <span id="clock"></span></header><div class="body" id="d-nurse"></div></article>
+      </div>
+      <div class="net" aria-label="How the robot connects">
+        <div><b>Reception desk</b>appointments</div><div><b>Nurse phones</b>alerts</div><div><b>Doctor cabins</b>call nurse</div><div><b>Patients</b>on the robot</div>
+      </div>
+      <p class="note">Names, IDs and sample patients are demo data from the walkthrough. Doctor, Family and Administrator screens were not in the video, so they are not designed yet.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const LN={en:'English',hi:'हिन्दी',te:'తెలుగు'};
+const I={
+ en:{welcome:'Welcome!',how:'How can I help you today?',tap:'Tap to start',who:'Who are you?',pick:'Select the user',hello:'Hello, {n}!',need:'What do you need?',
+  r_patient:'Patient',r_receptionist:'Receptionist',r_nurse:'Nurse',r_doctor:'Doctor',r_family:'Family / Attendant',r_admin:'Administrator',
+  o_wheel:'Request wheelchair',o_appt:'Book appointment (today)',o_hist:'Previous history',o_way:'Way finding',o_pharm:'Pharmacy / Medicine',o_ins:'Insurance details',o_check:'Check-in'},
+ hi:{welcome:'स्वागत है!',how:'आज मैं आपकी कैसे मदद करूँ?',tap:'शुरू करने के लिए छुएँ',who:'आप कौन हैं?',pick:'उपयोगकर्ता चुनें',hello:'नमस्ते, {n}!',need:'आपको क्या चाहिए?',
+  r_patient:'मरीज़',r_receptionist:'रिसेप्शनिस्ट',r_nurse:'नर्स',r_doctor:'डॉक्टर',r_family:'परिवार / अटेंडेंट',r_admin:'प्रशासक',
+  o_wheel:'व्हीलचेयर मँगवाएँ',o_appt:'आज का अपॉइंटमेंट बुक करें',o_hist:'पिछला इतिहास',o_way:'रास्ता खोजें',o_pharm:'फ़ार्मेसी / दवा',o_ins:'बीमा विवरण',o_check:'चेक-इन'},
+ te:{welcome:'స్వాగతం!',how:'ఈ రోజు నేను మీకు ఎలా సహాయం చేయగలను?',tap:'ప్రారంభించడానికి నొక్కండి',who:'మీరు ఎవరు?',pick:'వినియోగదారుని ఎంచుకోండి',hello:'నమస్కారం, {n}!',need:'మీకు ఏమి కావాలి?',
+  r_patient:'రోగి',r_receptionist:'రిసెప్షనిస్ట్',r_nurse:'నర్సు',r_doctor:'డాక్టర్',r_family:'కుటుంబం / సహాయకులు',r_admin:'నిర్వాహకుడు',
+  o_wheel:'వీల్‌చైర్ కావాలి',o_appt:'ఈ రోజు అపాయింట్‌మెంట్ బుక్ చేయండి',o_hist:'గత చరిత్ర',o_way:'దారి చూపండి',o_pharm:'ఫార్మసీ / మందులు',o_ins:'బీమా వివరాలు',o_check:'చెక్-ఇన్'}
+};
+const ROLES=[['patient','#e0a02f'],['receptionist','#e2763a'],['nurse','#2fa88a'],['doctor','#4a7fe0'],['family','#d9669a'],['admin','#7a6bd1']];
+const FORMS={
+ patient:{t:'Patient details',b:'Submit',f:[['name','Name','Ravi Kumar'],['appt','Appointment number','A-1042'],['doctor','Doctor name','Dr. Sharma'],['phone','Phone number','']]},
+ receptionist:{t:'Receptionist details',b:'Continue',f:[['id','ID number','RC-2041'],['name','Name','Meena Rao'],['dept','Department','Front Desk']]},
+ nurse:{t:'Nurse details',b:'Continue',f:[['id','ID number','NS-3318'],['name','Name','Anita Joseph'],['dept','Department','General Ward']]},
+ doctor:{t:'Doctor details',b:'Continue',f:[['id','ID number',''],['name','Name',''],['room','Room','']]},
+ family:{t:'Family / Attendant details',b:'Continue',f:[['name','Your name',''],['patient','Patient name','']]},
+ admin:{t:'Administrator details',b:'Continue',f:[['id','ID number',''],['name','Name','']]}
+};
+const DESTS=['Pharmacy','Lab','Consultation Room 3','Reception'];
+const fresh=()=>({lang:'en',role:null,screen:'welcome',user:{},dest:null,checkedIn:false,appt:null,nurse:null,doctorCall:false});
+let S=Object.assign(fresh(),{loc:'lobby'});
+const t=k=>(I[S.lang]&&I[S.lang][k])||I.en[k];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const name=()=>esc(S.user.name||'Ravi Kumar');
+const hd=()=>`<div class="sh"><span>♥ Care Bot</span><span class="pill">${LN[S.lang]}</span></div>`;
+const home=`<button class="btn ghost block" data-act="home">‹ Home</button>`;
+const person='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.6 3.6-7.4 8-7.4s8 2.8 8 7.4z"/></svg>';
+
+const V={
+ welcome:()=>`${hd()}<div class="sb center"><svg width="74" viewBox="0 0 24 24" fill="#1763c7"><path d="M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.7-8 11-8 11z"/></svg><h1>${t('welcome')}</h1><p>${t('how')}</p><button class="btn" data-act="start">${t('tap')}</button></div>`,
+ lang:()=>`${hd()}<div class="sb"><h2>Select language</h2>${Object.entries(LN).map(([k,v])=>`<button class="opt" data-act="lang" data-v="${k}">${v}</button>`).join('')}</div>`,
+ role:()=>`${hd()}<div class="sb"><h2>${t('who')}</h2><p>${t('pick')}</p><div class="tiles">${ROLES.map(([r,c])=>`<button class="tile" data-act="role" data-v="${r}"><i style="background:${c}">${person}</i>${t('r_'+r)}</button>`).join('')}</div></div>`,
+ details:()=>{const F=FORMS[S.role];return `${hd()}<form class="sb" id="form"><h2>${F.t}</h2>${F.f.map(([k,l,v])=>`<label class="f">${l}<input id="f_${k}" value="${esc(v)}" autocomplete="off"></label>`).join('')}<button class="btn block" type="submit">${F.b}</button></form>`},
+ options:()=>({patient:patientHome,receptionist:recHome,nurse:nurseHome})[S.role]?({patient:patientHome,receptionist:recHome,nurse:nurseHome})[S.role]():soon(),
+ finding:()=>{const n=S.nurse||{};return `${hd()}<div class="sb center"><div class="spin"></div><h2>Finding a nurse...</h2><p>Request sent to nurses. Waiting for a free nurse.</p><p class="hint">Demo: answer on the Nurse phone →</p></div>`},
+ coming:()=>`${hd()}<div class="sb center"><div class="big ok">✓</div><h2>A nurse is coming</h2><p>${S.nurse&&S.nurse.kind==='wheel'?'Please stay here. A nurse will bring a wheelchair to you.':'Nurse Anita will meet you here and guide you to '+esc(S.dest)+'.'}</p>${home}</div>`,
+ busy:()=>`${hd()}<div class="sb center"><div class="big" style="color:var(--bad)">!</div><h2>No nurse is free right now</h2><p>You can try again, or ask at the reception desk.</p><button class="btn block" data-act="retry">Try again</button>${home}</div>`,
+ sent:()=>`${hd()}<div class="sb center"><div class="spin"></div><h2>Request sent!</h2><p>Your details were sent to the reception desk. Please wait a moment.</p><p class="hint">Demo: answer on the Reception system →</p></div>`,
+ apptOk:()=>`${hd()}<div class="sb center"><div class="big ok">✓</div><h2>Appointment confirmed</h2><p>Today with ${esc(S.user.doctor||'Dr. Sharma')}. Please check in when you reach the consultation area.</p>${home}</div>`,
+ apptNo:()=>`${hd()}<div class="sb center"><div class="big" style="color:var(--bad)">!</div><h2>Not available today</h2><p>The reception desk will help you with another time.</p>${home}</div>`,
+ checkedin:()=>`${hd()}<div class="sb center"><div class="big ok">✔</div><h2 class="ok">Checked in!</h2><p>Your doctor now knows you have arrived. Basic tests such as blood pressure, weight and temperature will be arranged before you see ${esc(S.user.doctor||'Dr. Sharma')}.</p>${home}</div>`,
+ dest:()=>`${hd()}<div class="sb"><h2>Where to?</h2>${DESTS.map(d=>`<button class="opt" data-act="dest" data-v="${d}">${d}</button>`).join('')}${home}</div>`,
+ follow:()=>`${hd()}<div class="sb"><h2>Follow me!</h2><p>Going to ${esc(S.dest)}</p>${map(S.dest)}<button class="btn block" data-act="askNurse">Ask a nurse to guide me</button>${home}</div>`,
+ history:()=>`${hd()}<div class="sb"><h2>Previous history</h2><p>Sample records</p><div class="row"><div>General Medicine<small>Dr. Sharma</small></div><span class="chip">Visit</span></div><div class="row"><div>Blood test<small>Lab</small></div><span class="chip">Report</span></div>${home}</div>`,
+ insurance:()=>`${hd()}<div class="sb"><h2>Insurance details</h2><p>Sample record</p><div class="row"><div>Scheme<small>Not linked yet</small></div><span class="chip w">Pending</span></div><p>The reception desk can help you link your policy.</p>${home}</div>`
+};
+function soon(){const r=ROLES.find(x=>x[0]===S.role);return `${hd()}<div class="sb center"><h2>${t('r_'+S.role)} view</h2><p>This role was not shown in the walkthrough video, so no screens are designed for it yet.</p><button class="btn" data-act="reset">Back to start</button></div>`}
+function patientHome(){
+ const O=[['wheel','o_wheel'],['appt','o_appt'],['hist','o_hist'],['way','o_way'],['pharm','o_pharm'],['ins','o_ins'],['check','o_check']];
+ return `${hd()}<div class="sb"><h2>${t('hello').replace('{n}',name())}</h2><p>${t('need')}</p>${O.map(([a,k])=>`<button class="opt${a==='check'?' hl':''}" data-act="opt" data-v="${a}">${t(k)}</button>`).join('')}</div>`}
+function recHome(){
+ const rows=[['Ravi Kumar','10:15',S.checkedIn?['Checked in','g']:['Confirmed','b']],['Anil Rao','10:40',['Confirmed','b']],['Sita Devi','11:00',['Pending','w']],['Mohan K.','11:20',['Pending','w']]];
+ return `${hd()}<div class="sb"><h2>Today - ${esc(S.user.dept||'Front Desk')}</h2><p>${esc(S.user.name||'')}</p><div class="stats"><div class="stat"><b>18</b><span>Completed</span></div><div class="stat"><b>7</b><span>Pending</span></div><div class="stat"><b>25</b><span>Total</span></div></div><div class="bar"><i style="width:72%"></i></div><p><b>Today's patients</b></p>${rows.map(r=>`<div class="row"><div>${r[0]}<small>${r[1]}</small></div><span class="chip ${r[2][1]}">${r[2][0]}</span></div>`).join('')}</div>`}
+function nurseHome(){return `${hd()}<div class="sb center"><div class="big">📱</div><h2 class="ok">Connected to your phone</h2><p>You will get alerts for: wheelchair requests, doctor calls from cabins, way-finding guide requests.</p><span class="chip g" style="font-size:13px;padding:6px 18px">On duty</span></div>`}
+function cabin(){
+ return `<div class="sb cabin"><h2>Doctor's cabin</h2><p style="color:#e07a5f">Room 12 · Dr. Sharma</p><button class="call${S.doctorCall?' sent':''}" data-act="callNurse">${S.doctorCall?'SENT':'CALL<br>NURSE'}</button><p>${S.doctorCall?"Call sent to the nurses' phones":"Call sent to the nurses' phones when pressed"}</p></div>`}
+function map(d){
+ const R={Pharmacy:[130,50],Lab:[220,50],'Consultation Room 3':[220,140],Reception:[40,140]};
+ const [x,y]=R[d]||R.Pharmacy;
+ const pts=`40,50 40,95 ${x},95 ${x},${y}`;
+ const box=(bx,by,l,on)=>`<rect x="${bx}" y="${by}" width="60" height="40" rx="6" fill="#fff" stroke="${on?'#1763c7':'#c9dcf0'}" stroke-width="${on?2.5:1.5}"/><text x="${bx+30}" y="${by+24}" font-size="9" font-weight="700" fill="#0b2a4a" text-anchor="middle">${l}</text>`;
+ return `<svg viewBox="0 0 260 190" role="img" aria-label="Route to ${esc(d)}" style="background:#fff;border-radius:10px;border:1px solid var(--s-line)"><rect x="10" y="88" width="240" height="14" fill="#eef5fc"/><polyline points="${pts}" fill="none" stroke="#1763c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${box(10,10,'Entrance',0)}${box(100,10,'Pharmacy',d==='Pharmacy')}${box(190,10,'Lab',d==='Lab')}${box(10,140,'Reception',d==='Reception')}${box(190,140,'Consult 3',d==='Consultation Room 3')}<circle cx="40" cy="50" r="6" fill="#1763c7"/></svg>`}
+
+/* devices */
+function devices(){
+ const u=S.user,pat=S.role==='patient';
+ const a=S.appt;
+ $('#d-rec').innerHTML=!a?`<p class="empty">No appointment requests yet. Book an appointment on the robot as a patient.</p>`:
+  `<div class="card ${a.status==='pending'?'alert':''}"><b style="color:var(--warn)">New appointment request</b><dl><dt>Name</dt><dd>${name()}</dd><dt>Phone</dt><dd>${esc(u.phone||'Not given')}</dd><dt>Department</dt><dd>General Medicine</dd><dt>Reason</dt><dd>Fever for 2 days</dd><dt>Doctor</dt><dd>${esc(u.doctor||'Dr. Sharma')}, today</dd></dl>${a.status==='pending'?`<div class="acts"><button class="y" data-act="rAccept">Accept</button><button class="n" data-act="rReject">Reject</button></div>`:`<span class="st ${a.status==='ok'?'g':'r'}">${a.status==='ok'?'Accepted':'Rejected'}</span>`}</div>`;
+ $('#d-doc').innerHTML=pat&&u.name?`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${name()} <span style="color:var(--muted);font-weight:500">${esc(u.appt||'')}</span></b><span class="st ${S.checkedIn?'g':''}">${S.checkedIn?'ARRIVED':'NOT ARRIVED'}</span></div>${S.checkedIn?`<div style="margin-top:6px;color:var(--muted)">Basic tests</div><div>☐ Blood pressure · assigned</div><div>☐ Weight · assigned</div><div>☐ Temperature · assigned</div>`:''}</div>`:`<p class="empty">Waiting for patients. A patient who checks in on the robot appears here with their basic tests.</p>`;
+ const n=S.nurse,cards=[];
+ if(S.doctorCall)cards.push(`<div class="card alert"><b>Doctor is calling you</b><span style="color:var(--muted)">Dr. Sharma · Room 12</span></div>`);
+ if(n)cards.push(`<div class="card ${n.status==='pending'?'alert':''}"><b>${n.kind==='wheel'?'Wheelchair needed':'Guide request'}</b><span style="color:var(--muted)">${n.kind==='wheel'?name()+' · Main entrance':'Take '+name()+' to '+esc(S.dest||'Consultation Room 3')}</span>${n.status==='pending'?`<div class="acts"><button class="y" data-act="nAccept">Accept</button><button class="n" data-act="nDecline">Decline</button></div>`:`<span class="st ${n.status==='ok'?'g':'r'}">${n.status==='ok'?'Accepted':'Declined'}</span>`}</div>`);
+ $('#d-nurse').innerHTML=cards.length?cards.reverse().join(''):`<p class="empty">No alerts. You will be alerted for wheelchair requests, doctor calls from cabins and guide requests.</p>`;
+}
+function steps(){
+ const m={welcome:1,lang:2,role:3,details:4,options:5};const cur=m[S.screen]||6;
+ $('#steps').innerHTML=['Welcome','Select language','Select user','Fill details','Show options','Proceed with the action'].map((l,i)=>`<li class="${i+1===cur?'on':i+1<cur?'done':''}"><b>${i+1<cur?'✓':i+1}</b>${l}</li>`).join('');
+}
+function render(){
+ const sc=$('#screen');
+ sc.innerHTML=S.loc==='cabin'?cabin():V[S.screen]();
+ sc.classList.toggle('dark',S.loc==='cabin');
+ sc.scrollTop=0;
+ for(const k of ['lobby','cabin'])$('#loc-'+k).setAttribute('aria-pressed',S.loc===k);
+ steps();devices();
+}
+const go=s=>{S.screen=s;render()};
+const live=()=>{if(S.loc==='lobby')render();else devices()};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,v=b.dataset.v;
+ if(a==='start')go('lang');
+ else if(a==='lang'){S.lang=v;go('role')}
+ else if(a==='role'){S.role=v;go('details')}
+ else if(a==='home')go('options');
+ else if(a==='reset'){const l=S.loc;S=Object.assign(fresh(),{loc:l});render()}
+ else if(a==='loc'){S.loc=v;render()}
+ else if(a==='opt'){
+  if(v==='wheel'){S.nurse={kind:'wheel',status:'pending'};go('finding')}
+  else if(v==='appt'){S.appt={status:'pending'};go('sent')}
+  else if(v==='check'){S.checkedIn=true;go('checkedin')}
+  else if(v==='way')go('dest');
+  else if(v==='pharm'){S.dest='Pharmacy';go('follow')}
+  else if(v==='hist')go('history');
+  else if(v==='ins')go('insurance');
+ }
+ else if(a==='dest'){S.dest=v;go('follow')}
+ else if(a==='askNurse'){S.nurse={kind:'guide',status:'pending'};go('finding')}
+ else if(a==='retry'){S.nurse.status='pending';go('finding')}
+ else if(a==='callNurse'){S.doctorCall=true;render()}
+ else if(a==='rAccept'){S.appt.status='ok';if(S.screen==='sent')S.screen='apptOk';live()}
+ else if(a==='rReject'){S.appt.status='no';if(S.screen==='sent')S.screen='apptNo';live()}
+ else if(a==='nAccept'){S.nurse.status='ok';if(S.screen==='finding')S.screen='coming';live()}
+ else if(a==='nDecline'){S.nurse.status='no';if(S.screen==='finding')S.screen='busy';live()}
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='form')return;e.preventDefault();
+ const u={};for(const [k] of FORMS[S.role].f)u[k]=$('#f_'+k).value.trim();
+ S.user=u;go('options');
+});
+const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+tick();setInterval(tick,30000);
+render();
+</script>
+
+</body></html>
