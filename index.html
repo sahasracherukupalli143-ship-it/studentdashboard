@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f1fa;
+    color: #302640;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 230px;
+    background: white;
+    padding: 30px 20px;
+}
+
+.logo {
+    color: #9564c7;
+    margin-bottom: 50px;
+    font-size: 26px;
+}
+
+.menu-title {
+    color: #aaa;
+    font-size: 11px;
+    margin-bottom: 18px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    text-decoration: none;
+    color: #777;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #eee4fa;
+    color: #8954c7;
+}
+
+.profile {
+    margin-top: 100px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    background: linear-gradient(135deg, #a77bd8, #e5a6cb);
+    color: white;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+/* Main */
+.main {
+    flex: 1;
+    padding: 35px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.header p {
+    color: #999;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+/* Welcome */
+.welcome {
+    background: linear-gradient(120deg, #9870ca, #e5a5c7);
+    color: white;
+    padding: 35px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.welcome h2 {
+    margin: 12px 0;
+    font-size: 27px;
+}
+
+.welcome p {
+    font-size: 12px;
+}
+
+.flower {
+    font-size: 65px;
+}
+
+/* Cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin: 20px 0 30px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 17px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card .emoji {
+    font-size: 27px;
+}
+
+.card p {
+    color: #999;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+.card h2 {
+    font-size: 28px;
+    margin: 10px 0;
+}
+
+.card small {
+    color: #a77bd8;
+}
+
+/* Bottom */
+.bottom {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+}
+
+.panel p {
+    color: #999;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* Chart */
+.chart {
+    height: 190px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    margin-top: 20px;
+}
+
+.bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.bar {
+    width: 25px;
+    border-radius: 8px 8px 3px 3px;
+    background: linear-gradient(#d9bdf5, #9163c5);
+}
+
+.bar-item span {
+    font-size: 11px;
+    color: #999;
+}
+
+/* Tasks */
+.task {
+    padding: 17px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+.task span {
+    color: #9564c7;
+    margin-right: 10px;
+}
+
+footer {
+    text-align: center;
+    color: #aaa;
+    font-size: 12px;
+    margin-top: 30px;
+}
+
+@media (max-width: 850px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bottom {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 65px;
+        padding: 15px 5px;
+    }
+
+    .sidebar a {
+        font-size: 0;
+        padding: 12px 5px;
+    }
+
+    .logo {
+        font-size: 12px;
+    }
+
+    .main {
+        padding: 15px;
+    }
+
+    .cards {
+        gap: 10px;
+    }
+
+    .card {
+        padding: 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <h2 class="logo">✦ Bloom.</h2>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <a href="#" class="active">▦ Dashboard</a>
+        <a href="#">◷ Analytics</a>
+        <a href="#">▣ Projects</a>
+        <a href="#">✉ Messages</a>
+        <a href="#">⚙ Settings</a>
+
+        <div class="profile">
+            <div class="avatar">S</div>
+            <div>
+                <b>Sahasra</b>
+                <p>Student</p>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your overview.</p>
+            </div>
+            <h2>♡</h2>
+        </div>
+
+        <section class="welcome">
+            <div>
+                <p>YOUR PERSONAL SPACE ✨</p>
+                <h2>Good Day, Sahasra!</h2>
+                <p>Dream big. Work hard. Make it happen.</p>
+            </div>
+            <div class="flower">🌷</div>
+        </section>
+
+        <h2>Overview</h2>
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="emoji">📚</div>
+                <p>Total Courses</p>
+                <h2>08</h2>
+                <small>Keep learning!</small>
+            </div>
+
+            <div class="card">
+                <div class="emoji">✅</div>
+                <p>Completed Tasks</p>
+                <h2>24</h2>
+                <small>Great progress!</small>
+            </div>
+
+            <div class="card">
+                <div class="emoji">⏳</div>
+                <p>Study Hours</p>
+                <h2>36</h2>
+                <small>This month</small>
+            </div>
+
+            <div class="card">
+                <div class="emoji">🎯</div>
+                <p>Achievements</p>
+                <h2>12</h2>
+                <small>Keep going!</small>
+            </div>
+
+        </section>
+
+        <section class="bottom">
+
+            <div class="panel">
+                <h3>Weekly Activity</h3>
+                <p>Your productivity this week</p>
+
+                <div class="chart">
+                    <div class="bar-item">
+                        <div class="bar" style="height:65px"></div>
+                        <span>Mon</span>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="height:110px"></div>
+                        <span>Tue</span>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="height:85px"></div>
+                        <span>Wed</span>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="height:145px"></div>
+                        <span>Thu</span>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="height:95px"></div>
+                        <span>Fri</span>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="height:130px"></div>
+                        <span>Sat</span>
+                    </div>
+                    <div class="bar-item">
+                        <div class="bar" style="height:55px"></div>
+                        <span>Sun</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Recent Activities</h3>
+                <p>Your latest updates</p>
+
+                <div class="task">
+                    <span>✔</span> Project completed
+                </div>
+
+                <div class="task">
+                    <span>✔</span> New course added
+                </div>
+
+                <div class="task">
+                    <span>○</span> DSA revision pending
+                </div>
+
+                <div class="task">
+                    <span>○</span> Assignment pending
+                </div>
+            </div>
+
+        </section>
+
+        <footer>Made with ♡ | Bloom Dashboard © 2026</footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
